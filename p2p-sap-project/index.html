@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SAP P2P Process Simulator</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <span class="sap-badge">SAP MM</span>
+        <div>
+          <h1>Procure-to-Pay (P2P) Process Simulator</h1>
+          <p>End-to-end purchasing cycle — from Purchase Requisition to Invoice Verification</p>
+        </div>
+      </div>
+      <div class="company-bar">
+        <div class="company-field">Company Code: <span>ZKTC</span></div>
+        <div class="company-field">Plant: <span>1001 — Delhi</span></div>
+        <div class="company-field">Purchase Org: <span>1000</span></div>
+        <div class="company-field">Fiscal Year: <span>2026</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STEP NAVIGATION -->
+  <div class="container">
+    <nav class="steps-nav" id="stepsNav">
+      <button class="step-btn active" onclick="goStep(0)">
+        <span class="s-num">1</span>
+        <span class="s-label">PR</span>
+      </button>
+      <button class="step-btn" onclick="goStep(1)">
+        <span class="s-num">2</span>
+        <span class="s-label">Approval</span>
+      </button>
+      <button class="step-btn" onclick="goStep(2)">
+        <span class="s-num">3</span>
+        <span class="s-label">RFQ</span>
+      </button>
+      <button class="step-btn" onclick="goStep(3)">
+        <span class="s-num">4</span>
+        <span class="s-label">PO</span>
+      </button>
+      <button class="step-btn" onclick="goStep(4)">
+        <span class="s-num">5</span>
+        <span class="s-label">GR</span>
+      </button>
+      <button class="step-btn" onclick="goStep(5)">
+        <span class="s-num">6</span>
+        <span class="s-label">Invoice</span>
+      </button>
+      <button class="step-btn" onclick="goStep(6)">
+        <span class="s-num">7</span>
+        <span class="s-label">Summary</span>
+      </button>
+    </nav>
+
+    <!-- CONTENT AREA -->
+    <main class="content-area">
+
+      <!-- STEP 1: Purchase Requisition -->
+      <section class="step-page active-page" id="page0">
+        <div class="step-header">
+          <div class="step-icon">📋</div>
+          <div>
+            <h2>Step 1: Purchase Requisition (PR) <span class="badge badge-blue">T-Code: ME51N</span></h2>
+            <p>Internal document requesting purchase of goods/services</p>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">ℹ</span>
+          A PR is raised by the department needing materials. It is an internal document — not sent to the vendor.
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Requisitioner</label>
+            <div class="form-value">Arjun Sharma</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            <div class="form-value">Production</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Material Number</label>
+            <input class="form-input" id="mat" value="MAT-1042" placeholder="e.g. MAT-1042" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Material Description</label>
+            <input class="form-input" id="matdesc" value="Steel Pipes (25mm)" placeholder="Description" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quantity</label>
+            <input class="form-input" type="number" id="qty" value="100" min="1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Unit of Measure</label>
+            <select class="form-input" id="uom">
+              <option>EA</option>
+              <option selected>KG</option>
+              <option>MT</option>
+              <option>PC</option>
+              <option>LT</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Delivery Date</label>
+            <input class="form-input" type="date" id="deldate" value="2026-05-10" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Storage Location</label>
+            <select class="form-input">
+              <option>SL01 — Main Store</option>
+              <option>SL02 — Warehouse B</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Reason for Purchase</label>
+            <input class="form-input" id="reason" value="Restocking for Q2 production batch" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveStep(0)">Save PR →</button>
+        </div>
+      </section>
+
+      <!-- STEP 2: PR Approval -->
+      <section class="step-page" id="page1">
+        <div class="step-header">
+          <div class="step-icon">✅</div>
+          <div>
+            <h2>Step 2: PR Approval (Release Strategy) <span class="badge badge-amber">Workflow</span></h2>
+            <p>T-Code: ME54N — Release/Approve the Purchase Requisition</p>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">ℹ</span>
+          In SAP, a Release Strategy defines who approves PRs based on value. The PR must be released before a PO can be created.
+        </div>
+        <div class="doc-number">
+          <span class="dn-label">PR Document No.</span>
+          <span class="dn-val" id="prDocNum">—</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Approver</label>
+            <div class="form-value">Priya Nair (Manager)</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Release Code</label>
+            <div class="form-value">A1 — Single Level</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">PR Estimated Value</label>
+            <div class="form-value" id="prValue">₹ 45,000</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Release Strategy</label>
+            <div class="form-value">≤ ₹1,00,000 → L1 only</div>
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Approval Comments</label>
+            <input class="form-input" value="Approved — within budget allocation for Q2" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goStep(0)">← Back</button>
+          <button class="btn btn-primary" onclick="saveStep(1)">Release PR →</button>
+        </div>
+      </section>
+
+      <!-- STEP 3: RFQ -->
+      <section class="step-page" id="page2">
+        <div class="step-header">
+          <div class="step-icon">📨</div>
+          <div>
+            <h2>Step 3: Request for Quotation (RFQ) <span class="badge badge-blue">T-Code: ME41</span></h2>
+            <p>Sent to vendors to invite competitive bids</p>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">ℹ</span>
+          RFQ is sent to multiple vendors. Quotations received are compared using Price Comparison (T-Code: ME49) before selecting a vendor.
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Vendor</th>
+                <th>Vendor Code</th>
+                <th>Quoted Price/Unit</th>
+                <th>Delivery Days</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="selected-row">
+                <td>Tata Steel Supplies</td>
+                <td>V-1001</td>
+                <td>₹ 450</td>
+                <td>7 days</td>
+                <td><span class="badge badge-green">✓ Selected</span></td>
+              </tr>
+              <tr>
+                <td>Jindal Metals</td>
+                <td>V-1002</td>
+                <td>₹ 470</td>
+                <td>5 days</td>
+                <td><span class="badge badge-gray">—</span></td>
+              </tr>
+              <tr>
+                <td>Bharat Industries</td>
+                <td>V-1003</td>
+                <td>₹ 490</td>
+                <td>10 days</td>
+                <td><span class="badge badge-gray">—</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="total-row">
+          <span class="total-label">Best quote — Tata Steel Supplies @ ₹450/KG × 100 KG</span>
+          <span class="total-val">₹ 45,000</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goStep(1)">← Back</button>
+          <button class="btn btn-primary" onclick="saveStep(2)">Accept Quotation →</button>
+        </div>
+      </section>
+
+      <!-- STEP 4: Purchase Order -->
+      <section class="step-page" id="page3">
+        <div class="step-header">
+          <div class="step-icon">🛒</div>
+          <div>
+            <h2>Step 4: Purchase Order (PO) <span class="badge badge-blue">T-Code: ME21N</span></h2>
+            <p>Legal document sent to vendor to procure goods</p>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">ℹ</span>
+          PO is a legally binding document created with reference to the PR. SAP auto-populates vendor and material data.
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Vendor</label>
+            <div class="form-value">Tata Steel Supplies (V-1001)</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Payment Terms</label>
+            <div class="form-value">Net 30 Days</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Material</label>
+            <div class="form-value" id="poMat">Steel Pipes (25mm)</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quantity</label>
+            <div class="form-value" id="poQty">100 KG</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Unit Price</label>
+            <div class="form-value">₹ 450.00</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Net Value</label>
+            <div class="form-value">₹ 45,000.00</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">GST (18%)</label>
+            <div class="form-value">₹ 8,100.00</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Value</label>
+            <div class="form-value highlight-val">₹ 53,100.00</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Delivery Date</label>
+            <div class="form-value" id="poDate">10-May-2026</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Incoterms</label>
+            <div class="form-value">CIF — Delhi Plant</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goStep(2)">← Back</button>
+          <button class="btn btn-primary" onclick="saveStep(3)">Create &amp; Send PO →</button>
+        </div>
+      </section>
+
+      <!-- STEP 5: Goods Receipt -->
+      <section class="step-page" id="page4">
+        <div class="step-header">
+          <div class="step-icon">📦</div>
+          <div>
+            <h2>Step 5: Goods Receipt (GR) <span class="badge badge-blue">T-Code: MIGO</span></h2>
+            <p>Record receipt of goods from vendor at plant</p>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">ℹ</span>
+          When goods arrive, GR is posted against the PO. Movement Type 101 is used. Stock and accounting entries are automatically updated in SAP.
+        </div>
+        <div class="doc-number">
+          <span class="dn-label">PO Reference No.</span>
+          <span class="dn-val" id="poDocNum">—</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Movement Type</label>
+            <div class="form-value">101 — GR for PO</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Posting Date</label>
+            <div class="form-value">20-Apr-2026</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Quantity Received</label>
+            <input class="form-input" type="number" id="grQty" value="100" min="1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Storage Location</label>
+            <div class="form-value">SL01 — Main Store</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Delivery Note No.</label>
+            <input class="form-input" value="DN-2026-0420" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bill of Lading</label>
+            <input class="form-input" value="BL-TATA-042601" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label">Quality Check Status</label>
+            <select class="form-input">
+              <option>Passed — Accepted to unrestricted stock</option>
+              <option>Failed — Rejected to blocked stock</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goStep(3)">← Back</button>
+          <button class="btn btn-primary" onclick="saveStep(4)">Post GR →</button>
+        </div>
+      </section>
+
+      <!-- STEP 6: Invoice Verification -->
+      <section class="step-page" id="page5">
+        <div class="step-header">
+          <div class="step-icon">🧾</div>
+          <div>
+            <h2>Step 6: Invoice Verification (MIRO) <span class="badge badge-blue">T-Code: MIRO</span></h2>
+            <p>3-Way Match: PO × GR × Invoice</p>
+          </div>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">ℹ</span>
+          SAP performs 3-way matching — PO quantity/price vs GR quantity vs vendor invoice. If matched, the invoice is posted and payment is triggered.
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Invoice Date</label>
+            <input class="form-input" type="date" value="2026-04-22" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Vendor Invoice No.</label>
+            <input class="form-input" value="INV-TATA-2026-0891" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Invoice Amount (excl. GST)</label>
+            <div class="form-value">₹ 45,000.00</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">GST (18%)</label>
+            <div class="form-value">₹ 8,100.00</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Invoice Amount</label>
+            <div class="form-value highlight-val">₹ 53,100.00</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">PO Amount</label>
+            <div class="form-value">₹ 53,100.00</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">GR Amount</label>
+            <div class="form-value">₹ 53,100.00</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">3-Way Match Result</label>
+            <div class="form-value match-success">✓ Matched — No variance</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="goStep(4)">← Back</button>
+          <button class="btn btn-primary" onclick="saveStep(5)">Post Invoice →</button>
+        </div>
+      </section>
+
+      <!-- STEP 7: Summary -->
+      <section class="step-page" id="page6">
+        <div class="step-header">
+          <div class="step-icon">🎯</div>
+          <div>
+            <h2>P2P Cycle Complete — Process Summary</h2>
+            <p>All documents posted. Payment due as per payment terms.</p>
+          </div>
+        </div>
+        <div class="doc-number success-doc">
+          <span class="dn-label">Cycle Status</span>
+          <span class="dn-val green">✓ COMPLETED</span>
+        </div>
+
+        <div class="flow-summary" id="summaryList"></div>
+
+        <div class="accounting-box">
+          <p class="acc-title">Accounting Entries Generated (SAP FI)</p>
+          <div class="acc-entries">
+            <div class="acc-row">
+              <span class="acc-step">GR Posting:</span>
+              <span>Inventory A/c <strong>Dr</strong> ₹45,000 &nbsp;|&nbsp; GR/IR Clearing A/c <strong>Cr</strong> ₹45,000</span>
+            </div>
+            <div class="acc-row">
+              <span class="acc-step">IV Posting:</span>
+              <span>GR/IR Clearing A/c <strong>Dr</strong> ₹45,000 &nbsp;|&nbsp; Vendor A/c <strong>Cr</strong> ₹45,000</span>
+            </div>
+            <div class="acc-row">
+              <span class="acc-step">Tax Entry:</span>
+              <span>Input Tax A/c <strong>Dr</strong> ₹8,100 &nbsp;|&nbsp; Vendor A/c <strong>Cr</strong> ₹8,100</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" onclick="resetAll()">↺ Start New Cycle</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="app-footer">
+    <p>SAP P2P Simulator &nbsp;|&nbsp; Capstone Project &nbsp;|&nbsp; SAP MM Module &nbsp;|&nbsp; 2026</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
